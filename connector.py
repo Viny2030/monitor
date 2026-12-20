@@ -369,11 +369,11 @@ def build_legislative_df() -> pd.DataFrame:
 
     iad_riesgo = iqp_riesgo
 
+    # Solo la Cámara: estos indicadores miden a Diputados. Hasta el 2026-12-20 se
+    # repetían también para la Jefatura de Gabinete, la AGN y la Defensoría del
+    # Pueblo, que así figuraban con un riesgo que nadie había medido.
     institucional_leg = [
-        ("Cámara de Diputados",                    "Poder Legislativo"),
-        ("Jefatura de Gabinete",                   "Administración Central"),
-        ("Auditoría General de la Nación (AGN)",   "Control y Justicia"),
-        ("Defensoría del Pueblo",                  "Control y Justicia"),
+        ("Cámara de Diputados", "Poder Legislativo"),
     ]
     for org, area in institucional_leg:
         r_fin = round(min(100, iap_score), 1) if iap_score is not None else None
