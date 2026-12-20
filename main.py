@@ -1102,7 +1102,7 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
       <div class="autor-info">
         <h3>Ph.D. Vicente Humberto Monteverde</h3>
         <div class="subtitulo">Doctor en Ciencias Econ&oacute;micas &middot; Investigador en Transparencia P&uacute;blica</div>
-        <p>Investigador en econom&iacute;a pol&iacute;tica y fen&oacute;menos de corrupci&oacute;n. Autor de la teor&iacute;a de <em>Transferencia Regresiva de Ingresos</em> y desarrollador del algoritmo XAI aplicado al an&aacute;lisis de contrataciones p&uacute;blicas.</p>
+        <p>Investigador en econom&iacute;a pol&iacute;tica y fen&oacute;menos de corrupci&oacute;n. Autor de la teor&iacute;a de <em>Transferencia Regresiva de Ingresos</em> y desarrollador del algoritmo aplicado al an&aacute;lisis de contrataciones p&uacute;blicas.</p>
         <p>Publicaciones en <em>Journal of Financial Crime</em> (Emerald Publishing). Asesor en transparencia y auditor&iacute;a algor&iacute;tmica del gasto p&uacute;blico.</p>
         <div class="autor-btns">
           <a class="autor-btn btn-blue" href="mailto:vhmonte@retina.ar">&#x2709; vhmonte@retina.ar</a>
