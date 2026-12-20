@@ -16,6 +16,7 @@ import pandas as pd
 # Asegurar que el root del repo esté en el path
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../.."))
 
+import connector
 from connector import (
     _iri,
     _score_estado,
@@ -271,3 +272,16 @@ def test_organismos_comprar_dos_capas(monkeypatch):
     b = rows["BANCO DE LA NACIÓN ARGENTINA"]
     assert b["Riesgo Contratación"] is None and b["IRI (Score)"] is None
     assert "sin dato de directas: compra fuera de COMPR.AR" in b["Fuente"]
+
+
+# ═══════════════════════════════════════════════════════
+# Diputados: sus indicadores no se asignan a otros organismos
+# ═══════════════════════════════════════════════════════
+
+def test_los_indicadores_de_diputados_son_solo_de_diputados(monkeypatch):
+    monkeypatch.setattr(connector, "_fetch_legis_kpis", lambda: {
+        "nape": 6.5, "cols": None, "iap": 0.3, "iqp_global": None, "fuente": "prueba"})
+    monkeypatch.setattr(connector, "_fetch_legis_bloques", lambda: [{"bloque": "X", "asistencia_pct": 90}])
+    df = connector.build_legislative_df()
+    assert list(df["Organismo"]) == ["Cámara de Diputados", "Bloque X"]
+    assert set(df["Area"]) == {"Poder Legislativo"}
