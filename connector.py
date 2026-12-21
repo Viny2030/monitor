@@ -250,10 +250,15 @@ def build_judicial_df() -> pd.DataFrame:
                     else "Poder Judicial — Nacional"
                 )
 
-                r_fin = round(min(100, max(10, tasa_vac_camara * 1.5)), 1)
-                r_con = None  # sin datos de contrataciones por cámara (antes: 40 fijo)
-                r_ope = round(min(100, max(10, tasa_vac_camara * 1.2)), 1)
-                r_dat = round(min(100, max(15, tasa_vac_camara * 0.8 + 10)), 1)
+                # Un solo componente medido: la tasa de vacancia (% de cargos vacantes)
+                # entra tal cual como Riesgo Operativo. Antes se derivaban de ella tres
+                # componentes (1,5v, 1,2v y 0,8v+10, con pisos) que no medían finanzas ni
+                # calidad de datos: el IRI era la misma tasa reescalada. Los demás quedan
+                # sin dato y el IRI se repondera sobre R_O.
+                r_fin = None
+                r_con = None  # sin datos de contrataciones por cámara
+                r_ope = round(min(100, max(0, tasa_vac_camara)), 1)
+                r_dat = None
 
                 rows.append({
                     "Organismo":           camara_clean[:90],
@@ -268,27 +273,8 @@ def build_judicial_df() -> pd.DataFrame:
 
             log.info(f"  Cámaras/tribunales procesados: {len(rows)}")
 
-    institucionales = [
-        ("Corte Suprema de Justicia",        "Control y Justicia"),
-        ("Consejo de la Magistratura",        "Control y Justicia"),
-        ("Ministerio Público Fiscal",         "Control y Justicia"),
-        ("Ministerio Público de la Defensa",  "Control y Justicia"),
-    ]
-    for org, area in institucionales:
-        r_fin = round(max(20, min(80, tasa_vacancia_global * 1.2)), 1)
-        r_con = None  # sin datos de contrataciones (antes: 40 fijo)
-        r_ope = round(max(25, min(75, tasa_vacancia_global * 1.5)), 1)
-        r_dat = round(max(20, min(70, tasa_vacancia_global)), 1)
-        rows.append({
-            "Organismo":           org,
-            "Area":                area,
-            "Riesgo Financiero":   r_fin,
-            "Riesgo Contratación": r_con,
-            "Riesgo Operativo":    r_ope,
-            "Riesgo Datos":        r_dat,
-            "IRI (Score)":         _iri(r_fin, r_con, r_ope, r_dat),
-            "Fuente":              "justicia/vacantes.json",
-        })
+    # Corte, Consejo de la Magistratura y Ministerios Públicos no se listan: no hay
+    # dato propio de ellos; antes recibían puntajes calculados con la tasa global.
 
     if not rows:
         log.warning("  justicia: sin datos reales disponibles — se omite del dataset (sin fallback sintético)")
