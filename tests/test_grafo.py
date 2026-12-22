@@ -82,3 +82,15 @@ def test_dashboard_tiene_pestana_y_manual_del_grafo():
     html = main.DASHBOARD_HTML
     assert "showPage('grafo',this)" in html and 'id="page-grafo"' in html
     assert "Grafo organismo ↔ proveedor" in html and "Body ↔ supplier graph" in html
+
+
+def test_grafo_comprar_toma_el_nombre_del_archivo_oficial():
+    # datos.gob.ar llama a la columna «Descripción Proveedor», con tilde; al normalizar queda con guion bajo
+    df = _adjudicaciones().rename(columns={"Descripcion_Proveedor": "Descripción_Proveedor"})
+    g = connector._grafo_comprar(df, NOMBRES, ["101", "102"], "2025-2026")
+    assert {n["label"] for n in g["nodos"] if n["id"] == "p:30-11111111-1"} == {"Proveedor 1"}
+
+
+def test_el_grafo_del_panel_deja_legibles_los_rotulos_principales():
+    import main
+    assert "rotulosLegibles(" in main.DASHBOARD_HTML
