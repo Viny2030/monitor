@@ -955,6 +955,13 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
 </div>
 
   <div id="relaciones">
+  <h2>🌐 Relación con los indicadores de la OCDE</h2>
+  <p>La página <a href="https://mapa.ecosistematransparencia.com.ar/ocde" target="_blank" rel="noopener">Argentina ante la OCDE</a> compara los Indicadores de Integridad Pública de la OCDE de Argentina con la media de sus países miembros. Este sitio aporta evidencia sobre:</p>
+  <ul>
+    <li><strong>Gestión de riesgos de integridad en la práctica</strong> (principio 10 · relación parcial). Señales de alerta externas sobre contrataciones. No es el control interno del Estado.</li>
+  </ul>
+  <p>La correspondencia es un criterio del Mapa, no de la OCDE. El sitio aporta evidencia de la práctica y no cambia el puntaje.</p>
+
   <h2>🕸️ Relación con los otros sitios del ecosistema</h2>
   <p>Este sitio es parte del <strong>Ecosistema de Transparencia</strong>: once monitores que se consultan entre sí. Abajo, con qué sitios intercambia datos (<em>usa →</em> = toma datos de ese sitio; <em>← lo usa</em> = ese sitio toma datos de este) y de qué fuentes oficiales se alimenta. El grafo es interactivo: hacé clic en cualquier sitio para ver su ficha.</p>
   <iframe src="https://mapa.ecosistematransparencia.com.ar/grafo?embed=1&amp;nodo=monitor" title="Relación con los otros sitios del ecosistema" loading="lazy"
@@ -1072,6 +1079,13 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
 </div>
 
   <div id="relaciones-en">
+  <h2>🌐 Link with the OECD indicators</h2>
+  <p>The <a href="https://mapa.ecosistematransparencia.com.ar/ocde?lang=en" target="_blank" rel="noopener">Argentina and the OECD</a> page compares Argentina's OECD Public Integrity Indicators with the average of the OECD member countries. This site provides evidence on:</p>
+  <ul>
+    <li><strong>Integrity risk management in practice</strong> (principle 10 · partial link). External red flags on procurement. Not the government's internal control.</li>
+  </ul>
+  <p>The match is the Mapa's own judgement, not the OECD's. The site provides evidence on practice and does not change the score.</p>
+
   <h2>🕸️ How this site connects to the rest of the ecosystem</h2>
   <p>This site is part of the <strong>Transparency Ecosystem</strong>: eleven monitors that query each other. Below, which sites it exchanges data with (<em>uses →</em> = takes data from that site; <em>← used by</em> = that site takes data from this one) and which official sources feed it. The graph is interactive: click any site to see its profile.</p>
   <iframe src="https://mapa.ecosistematransparencia.com.ar/grafo?embed=1&amp;nodo=monitor&amp;lang=en" title="How this site connects to the rest of the ecosystem" loading="lazy"
