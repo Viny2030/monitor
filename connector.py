@@ -736,7 +736,7 @@ def _grafo_comprar(df: pd.DataFrame, nombres: pd.Series, safs: list, periodo: st
     d["_monto"] = pd.to_numeric(d["Monto"], errors="coerce").fillna(0.0)
     d["_directa"] = (d["Tipo_de_Procedimiento"].map(_arreglar_texto)
                      .str.upper().str.contains("DIRECT", na=False))
-    col_nom = "Descripcion_Proveedor" if "Descripcion_Proveedor" in d else None
+    col_nom = next((c for c in ("Descripción_Proveedor", "Descripcion_Proveedor") if c in d), None)
 
     pares = d.groupby(["_saf", "CUIT"]).agg(
         monto=("_monto", "sum"), procesos=("Numero_Proceso", "nunique")).reset_index()

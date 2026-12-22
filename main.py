@@ -1239,6 +1239,23 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
     }
   }
 
+  // vis-network no dibuja un rótulo si queda de menos de 5 px: con todo el grafo a la vista no se
+  // leía ningún nombre. Los principales mantienen 11 px en pantalla, salvo que pisen a otro ya puesto;
+  // el resto aparece al acercar.
+  function rotulosLegibles(red, datos, nodos, principales) {
+    const porId = new Map(nodos.map(n => [n.id, n]));
+    return () => {
+      const escala = red.getScale(), puestos = [];
+      datos.update(principales.map(id => {
+        const n = porId.get(id), p = red.canvasToDOM(red.getPosition(id)), ancho = n.label.length * 6.5;
+        const libre = !puestos.some(q => Math.abs(q.x - p.x) < (q.ancho + ancho) / 2 && Math.abs(q.y - p.y) < 16);
+        if (libre) puestos.push({ x: p.x, y: p.y, ancho });
+        return { id, font: { ...n.font, strokeWidth: 0,
+                             size: libre ? Math.max(n.font.size, Math.ceil(11 / escala)) : n.font.size } };
+      }));
+    };
+  }
+
   function dibujarGrafo(d) {
     const r = d.resumen || {};
     document.getElementById('g-periodo').textContent = r.periodo || '—';
@@ -1276,11 +1293,17 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
       color: { color: a.directas > 0 ? '#f87171' : '#475569', opacity: 0.8 } }));
     cont.innerHTML = '';
     if (GRAFO.red) GRAFO.red.destroy();
-    GRAFO.red = new vis.Network(cont, { nodes: new vis.DataSet(nodos), edges: new vis.DataSet(aristas) }, {
+    const datos = new vis.DataSet(nodos);
+    GRAFO.red = new vis.Network(cont, { nodes: datos, edges: new vis.DataSet(aristas) }, {
       physics: { solver: 'forceAtlas2Based', stabilization: { iterations: 300 } },
       interaction: { hover: true }, edges: { smooth: false },
     });
-    GRAFO.red.once('stabilizationIterationsDone', () => { GRAFO.red.setOptions({ physics: false }); GRAFO.red.fit(); });
+    const mayores = (tipo, valor, n) => d.nodos.filter(x => x.tipo === tipo)
+      .sort((a, b) => valor(b) - valor(a)).slice(0, n).map(x => x.id);
+    const principales = [...mayores('organismo', x => x.monto, 16), ...mayores('proveedor', x => x.organismos_en_grafo, 8)];
+    const ajustar = rotulosLegibles(GRAFO.red, datos, nodos, principales);
+    GRAFO.red.once('stabilizationIterationsDone', () => { GRAFO.red.setOptions({ physics: false }); GRAFO.red.fit(); ajustar(); });
+    GRAFO.red.on('zoom', ajustar);
     GRAFO.red.on('click', e => { if (e.nodes.length) infoGrafo(e.nodes[0]); });
   }
 
