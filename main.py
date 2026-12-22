@@ -598,7 +598,7 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
     .row-charts { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem; }
     @media (max-width: 700px) { .row-charts { grid-template-columns: 1fr; } }
     .chart-box { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 0.5rem; }
-    #loader { text-align: center; padding: 3rem; color: #475569; }
+    #loader, #g-loader { text-align: center; padding: 3rem; color: #475569; }
     .leyenda { display: flex; gap: 1.5rem; flex-wrap: wrap; margin-top: 0.7rem; padding: 0.6rem 0.8rem; background: #1e293b55; border-radius: 6px; font-size: 0.75rem; color: #64748b; }
     .leyenda b { color: #94a3b8; }
     .formula { background: #1e293b; border: 1px solid #334155; border-radius: 8px; padding: 0.8rem 1.2rem; font-size: 0.8rem; color: #94a3b8; line-height: 1.8; }
@@ -825,7 +825,7 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
     <span>Cada nodo lleva el nombre del organismo o del proveedor · Grosor: monto del vínculo</span>
   </div>
   <div class="grafo-layout">
-    <div id="g-canvas" class="grafo-canvas"><div id="loader">Cargando…</div></div>
+    <div id="g-canvas" class="grafo-canvas"><div id="g-loader">Cargando…</div></div>
     <div>
       <div class="card" style="margin-bottom:1rem">
         <div class="label">Detalle</div>
@@ -1226,7 +1226,7 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
   async function cargarGrafo() {
     GRAFO.init = true;
     const cont = document.getElementById('g-canvas');
-    cont.innerHTML = '<div id="loader">Cargando…</div>';
+    cont.innerHTML = '<div id="g-loader">Cargando…</div>';
     const top = document.getElementById('g-top').value;
     const comp = document.getElementById('g-compartidos').checked;
     try {
