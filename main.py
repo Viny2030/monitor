@@ -294,6 +294,7 @@ def get_resumen():
         "medio_riesgo": int(df["Estado"].astype(str).str.contains("MEDIO").sum()),
         "dato_parcial": int(df["Estado"].astype(str).str.contains("parcial").sum()),
         "bajo_riesgo":  int((df["Estado"] == "\U0001f7e2 BAJO").sum()),
+        "sin_datos":    int(df["Estado"].astype(str).str.contains("SIN DATOS").sum()),
         "datos_actualizados": _fecha_datos(),
     }
     por_area = (
@@ -595,7 +596,7 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
     .badge-green { background: #052e16; color: #4ade80; }
     .badge-gray  { background: #1e293b; color: #94a3b8; }
     #table-wrap { background: #0f172a; border: 1px solid #334155; border-radius: 10px; overflow: auto; max-height: 440px; }
-    .row-charts { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem; }
+    .row-charts { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem; margin-bottom: 1.5rem; }
     @media (max-width: 700px) { .row-charts { grid-template-columns: 1fr; } }
     .chart-box { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 0.5rem; }
     #loader, #g-loader { text-align: center; padding: 3rem; color: #475569; }
@@ -732,6 +733,7 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
     <div class="card"><div class="label">&#x1F534; Alto riesgo (IRI &ge;60)</div><div class="value red" id="m-alto">-</div></div>
     <div class="card"><div class="label">&#x1F7E1; Riesgo medio (IRI 30-59 o dato parcial)</div><div class="value amber" id="m-medio">-</div></div>
     <div class="card"><div class="label">&#x1F7E2; Bajo riesgo (IRI &lt;30)</div><div class="value green" id="m-bajo">-</div></div>
+    <div class="card"><div class="label">&#x26AA; Sin datos (no se calcula IRI)</div><div class="value" id="m-sindatos">-</div></div>
   </div>
 
   <div class="section">
@@ -1390,6 +1392,7 @@ window.addEventListener('message', e => {
       document.getElementById('m-alto').textContent  = g.alto_riesgo;
       document.getElementById('m-medio').textContent = g.medio_riesgo;
       document.getElementById('m-bajo').textContent  = g.bajo_riesgo;
+      document.getElementById('m-sindatos').textContent = g.sin_datos;
 
       allData = datosData.datos;
       populateAreaFilter(allData);
@@ -1401,6 +1404,8 @@ window.addEventListener('message', e => {
 
       document.getElementById('loader').style.display = 'none';
       document.getElementById('app').style.display    = 'block';
+      // los graficos se dibujan con la pagina oculta: que tomen el ancho real
+      window.dispatchEvent(new Event('resize'));
       // Fecha de los DATOS (no la hora en que se abrió la página)
       const fd = resData.global && resData.global.datos_actualizados;
       document.getElementById('status').textContent = fd
@@ -1529,9 +1534,9 @@ window.addEventListener('message', e => {
   function renderDonut(g) {
     Plotly.react('chart-donut', [{
       type: 'pie', hole: 0.55,
-      values: [g.alto_riesgo, g.medio_riesgo, g.bajo_riesgo],
-      labels: ['Alto riesgo', 'Riesgo medio', 'Bajo riesgo'],
-      marker: { colors: ['#f87171','#fbbf24','#4ade80'] },
+      values: [g.alto_riesgo, g.medio_riesgo, g.bajo_riesgo, g.sin_datos],
+      labels: ['Alto riesgo', 'Riesgo medio', 'Bajo riesgo', 'Sin datos'],
+      marker: { colors: ['#f87171','#fbbf24','#4ade80','#94a3b8'] },
       textinfo: 'label+percent',
       textfont: { color: '#e2e8f0', size: 11 },
       hovertemplate: '%{label}: %{value} organismos<extra></extra>',

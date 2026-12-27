@@ -390,3 +390,17 @@ def test_refresh_sin_token_configurado(csv_path, monkeypatch):
 
 def test_info_trae_fecha_de_datos(client):
     assert "datos_actualizados" in client.get("/info").json()
+
+
+def test_resumen_cuenta_los_sin_datos(client, monkeypatch):
+    """Las tarjetas deben sumar el total: los 'SIN DATOS' tienen la suya."""
+    import pandas as pd
+    import main
+    df = pd.DataFrame([
+        {"Organismo": "A", "Area": "x", "IRI (Score)": 70.0, "Estado": "\U0001f534 ALTO"},
+        {"Organismo": "B", "Area": "x", "IRI (Score)": None, "Estado": "⚪ SIN DATOS"},
+    ])
+    monkeypatch.setattr(main, "_load_df", lambda: df)
+    g = client.get("/resumen").json()["global"]
+    assert g["sin_datos"] == 1
+    assert g["alto_riesgo"] + g["medio_riesgo"] + g["bajo_riesgo"] + g["sin_datos"] == 2
