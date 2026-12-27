@@ -709,7 +709,7 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
 
 <div class="aviso-banner">
   <span>&#x26A0;&#xFE0F;</span>
-  <span><b>HERRAMIENTA EXPERIMENTAL Y ACAD&Eacute;MICA.</b> Los datos provienen de fuentes p&uacute;blicas oficiales del Estado argentino. Los resultados son indicadores algor&iacute;tmicos de riesgo &mdash; no implican juicio de valor, acusaci&oacute;n ni determinaci&oacute;n de responsabilidad sobre ninguna empresa, organismo o persona. El objetivo es promover la transparencia y el debate informado sobre el gasto p&uacute;blico.</span>
+  <span><span class="av-es"><b>HERRAMIENTA EXPERIMENTAL Y ACAD&Eacute;MICA.</b> Los datos provienen de fuentes p&uacute;blicas oficiales del Estado argentino. Los resultados son indicadores algor&iacute;tmicos de riesgo &mdash; no implican juicio de valor, acusaci&oacute;n ni determinaci&oacute;n de responsabilidad sobre ninguna empresa, organismo o persona. El objetivo es promover la transparencia y el debate informado sobre el gasto p&uacute;blico.</span><span class="av-en" lang="en" hidden><b>EXPERIMENTAL AND ACADEMIC TOOL.</b> The data come from official public sources of the Argentine State. The results are algorithmic risk indicators &mdash; they imply no value judgement, accusation or finding of liability about any company, agency or person. The aim is to promote transparency and informed debate on public spending.</span></span>
 </div>
 
 <!-- Nav tabs -->
@@ -1487,6 +1487,7 @@ window.addEventListener('message', e => {
     document.getElementById('manual-es').style.display = lang === 'en' ? 'none' : '';
     document.getElementById('manual-en').style.display = lang === 'en' ? '' : 'none';
     document.querySelectorAll('.manual-lang').forEach(b => b.classList.toggle('activo', b.dataset.lang === lang));
+    for (const l of ['es', 'en']) document.querySelectorAll('.av-' + l).forEach(e => e.hidden = l !== (lang === 'en' ? 'en' : 'es'));
     try { localStorage.setItem('manualLang', lang); } catch (e) {}
   }
   try { if (localStorage.getItem('manualLang') === 'en' || new URLSearchParams(location.search).get('lang') === 'en') setManualLang('en'); } catch (e) {}
