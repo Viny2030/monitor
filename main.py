@@ -511,6 +511,14 @@ def _filtrar_grafo(g: dict, top: int, solo_compartidos: bool) -> dict:
     }
 
 
+@app.get("/i18n.js", include_in_schema=False)
+def i18n_js():
+    """Traducción de la interfaz (botones ES/EN)."""
+    from fastapi.responses import FileResponse
+    return FileResponse(os.path.join(os.path.dirname(os.path.abspath(__file__)), "i18n.js"),
+                        media_type="application/javascript")
+
+
 @app.get("/frescura.js", include_in_schema=False)
 def frescura_js():
     from fastapi.responses import FileResponse
@@ -871,6 +879,9 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
   <h2>&#x2139;&#xFE0F; &iquest;Qu&eacute; es el Monitor IRI?</h2>
   <p>El <b>Monitor de Riesgo Institucional (IRI)</b> es una herramienta acad&eacute;mica de c&oacute;digo abierto que cuantifica niveles de riesgo de corrupci&oacute;n e ineficiencia en organismos del Estado argentino. Re&uacute;ne en una sola tabla los indicadores de los otros sitios del ecosistema (Justicia, Diputados, Senado, Contratos y Tesorer&iacute;a).</p>
 
+  <h2>Idioma de la pantalla</h2>
+  <p>Los botones <strong>ES / EN</strong> cambian el idioma de menús, títulos, filtros, tablas y gráficos; el enlace con <code>?lang=en</code> abre el sitio en inglés. Los nombres de organismos y proveedores y los datos quedan en español.</p>
+
   <h2>&#x1F9EE; F&oacute;rmula IRI</h2>
   <div class="formula-big">IRI = R_Financiero &times; 35% &nbsp;+&nbsp; R_Contrataci&oacute;n &times; 30% &nbsp;+&nbsp; R_Operativo &times; 20% &nbsp;+&nbsp; R_Datos &times; 15%</div>
   <table class="manual-table">
@@ -994,6 +1005,9 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
 <div id="manual-en" lang="en" style="display:none">
   <h2>&#x2139;&#xFE0F; What is the IRI Monitor?</h2>
   <p>The <b>Institutional Risk Monitor (IRI, from its Spanish name)</b> is an open-source academic tool that quantifies levels of corruption and inefficiency risk in Argentine government bodies. It brings together in a single table the indicators of the other sites in the ecosystem (Judiciary, Chamber of Deputies, Senate, Contracts and Treasury).</p>
+
+  <h2>Display language</h2>
+  <p>The <strong>ES / EN</strong> buttons switch the language of menus, titles, filters, tables and charts; a link with <code>?lang=en</code> opens the site in English. Agency and supplier names and the data itself stay in Spanish.</p>
 
   <h2>&#x1F9EE; IRI formula</h2>
   <div class="formula-big">IRI = R_Financial &times; 35% &nbsp;+&nbsp; R_Procurement &times; 30% &nbsp;+&nbsp; R_Operational &times; 20% &nbsp;+&nbsp; R_Data &times; 15%</div>
@@ -1610,6 +1624,7 @@ window.addEventListener('message', e => {
   setInterval(loadAll, 300000);
 </script>
 <script src="/frescura.js" defer></script>
+<script src="/i18n.js"></script>
 </body>
 </html>"""
 
