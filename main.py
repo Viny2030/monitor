@@ -679,6 +679,18 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
     .copy-btn { background: #1e293b; border: 1px solid #334155; color: #60a5fa; padding: 0.2rem 0.6rem; border-radius: 5px; cursor: pointer; font-size: 0.75rem; }
     .copy-btn:active { background: #22c55e; color: white; }
   </style>
+<style>
+/* celular */
+@media (max-width:700px){
+  header{flex-wrap:wrap;padding:.8rem}
+  .nav-tabs{overflow-x:auto;padding:0 .5rem}.nav-tab{padding:.6rem .8rem;white-space:nowrap}
+  .row-charts{grid-template-columns:minmax(0,1fr)}
+  .chart-box{min-width:0;overflow:hidden}
+  body .row-charts{grid-template-columns:minmax(0,1fr)}
+  body .row-charts>.chart-box{min-width:0;overflow-x:auto}
+  .chart-main{overflow-x:auto}
+}
+</style>
 </head>
 <body>
 
