@@ -963,7 +963,7 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
   <p>La correspondencia es un criterio del Mapa, no de la OCDE. El sitio aporta evidencia de la práctica y no cambia el puntaje.</p>
 
   <h2>🕸️ Relación con los otros sitios del ecosistema</h2>
-  <p>Este sitio es parte del <strong>Ecosistema de Transparencia</strong>: once monitores que se consultan entre sí. Abajo, con qué sitios intercambia datos (<em>usa →</em> = toma datos de ese sitio; <em>← lo usa</em> = ese sitio toma datos de este) y de qué fuentes oficiales se alimenta. El grafo es interactivo: hacé clic en cualquier sitio para ver su ficha.</p>
+  <p>Este sitio es parte del <strong>Ecosistema de Transparencia</strong>: doce monitores que se consultan entre sí. Abajo, con qué sitios intercambia datos (<em>usa →</em> = toma datos de ese sitio; <em>← lo usa</em> = ese sitio toma datos de este) y de qué fuentes oficiales se alimenta. El grafo es interactivo: hacé clic en cualquier sitio para ver su ficha.</p>
   <iframe src="https://mapa.ecosistematransparencia.com.ar/grafo?embed=1&amp;nodo=monitor" title="Relación con los otros sitios del ecosistema" loading="lazy"
           style="width:100%;height:560px;border:1px solid #cbd5e1;border-radius:10px;background:#fff"></iframe>
   <p style="font-size:.85em"><a href="https://mapa.ecosistematransparencia.com.ar/grafo" target="_blank" rel="noopener">Abrir el grafo completo ↗</a></p>
@@ -1087,7 +1087,7 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
   <p>The match is the Mapa's own judgement, not the OECD's. The site provides evidence on practice and does not change the score.</p>
 
   <h2>🕸️ How this site connects to the rest of the ecosystem</h2>
-  <p>This site is part of the <strong>Transparency Ecosystem</strong>: eleven monitors that query each other. Below, which sites it exchanges data with (<em>uses →</em> = takes data from that site; <em>← used by</em> = that site takes data from this one) and which official sources feed it. The graph is interactive: click any site to see its profile.</p>
+  <p>This site is part of the <strong>Transparency Ecosystem</strong>: twelve monitors that query each other. Below, which sites it exchanges data with (<em>uses →</em> = takes data from that site; <em>← used by</em> = that site takes data from this one) and which official sources feed it. The graph is interactive: click any site to see its profile.</p>
   <iframe src="https://mapa.ecosistematransparencia.com.ar/grafo?embed=1&amp;nodo=monitor&amp;lang=en" title="How this site connects to the rest of the ecosystem" loading="lazy"
           style="width:100%;height:560px;border:1px solid #cbd5e1;border-radius:10px;background:#fff"></iframe>
   <p style="font-size:.85em"><a href="https://mapa.ecosistematransparencia.com.ar/grafo?lang=en" target="_blank" rel="noopener">Open the full graph ↗</a></p>
