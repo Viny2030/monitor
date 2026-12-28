@@ -18,7 +18,7 @@ Variables de entorno:
 import os
 import asyncio
 from contextlib import asynccontextmanager
-from fastapi import FastAPI, HTTPException, Header, Query
+from fastapi import FastAPI, HTTPException, Header, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse, RedirectResponse
 import pandas as pd
@@ -207,9 +207,10 @@ def _df_to_records(df: pd.DataFrame) -> list:
 
 # ── CAMBIO 1: / redirige al dashboard ────────────────────────────────────────
 @app.get("/")
-def raiz():
-    """Redirige al dashboard principal."""
-    return RedirectResponse(url="/dashboard", status_code=302)
+def raiz(request: Request):
+    """Redirige al dashboard principal, conservando la consulta (?lang=en)."""
+    q = request.url.query
+    return RedirectResponse(url="/dashboard" + (f"?{q}" if q else ""), status_code=302)
 
 
 @app.get("/health")
