@@ -6,7 +6,7 @@ Endpoints:
   GET /dashboard    dashboard HTML interactivo (sin Streamlit)
   GET /datos        dataset completo (JSON)
   GET /por-area/    organismos filtrados por area
-  GET /top-riesgo   top N organismos de mayor IRI
+  GET /top-riesgo   top N por componente, sin ranking mezclado
   GET /resumen      estadisticas globales por area
   GET /grafo        red organismo ↔ principales proveedores (COMPR.AR)
   POST /refresh     regenera el CSV (protegido por REFRESH_TOKEN)
@@ -276,11 +276,26 @@ def get_por_area(area: str):
     }
 
 
+# Cada lista ordena por una sola medida: con casi todos los organismos con un
+# único componente, un ranking por IRI comparaba cosas distintas.
+LISTAS = (
+    ("vacancia", "Riesgo Operativo", "Poder Judicial"),
+    ("contratacion", "Riesgo Contratación", None),
+    ("legislativo", "Riesgo Operativo", "Poder Legislativo"),
+)
+
+
 @app.get("/top-riesgo")
 def get_top_riesgo(n: int = 10):
     n = min(n, 50)
     df = _load_df()
-    return {"n": n, "organismos": _df_to_records(df.nlargest(n, "IRI (Score)"))}
+    listas = {}
+    for clave, componente, area in LISTAS:
+        sub = df[df["Area"].str.startswith(area, na=False)] if area else df
+        valores = pd.to_numeric(sub[componente], errors="coerce").dropna()
+        orden = valores.sort_values(ascending=False, kind="stable").head(n).index
+        listas[clave] = {"componente": componente, "organismos": _df_to_records(sub.loc[orden])}
+    return {"n": n, "listas": listas}
 
 
 @app.get("/resumen")
@@ -753,8 +768,13 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
   </div>
 
   <div class="section">
-    <h2>&#x1F4CA; Score IRI por Organismo (top 30 de mayor riesgo)</h2>
-    <div class="chart-main"><div id="chart-main" style="height:520px"></div></div>
+    <h2>&#x1F4CA; Vacancia de cargos en la Justicia (15 más altas)</h2>
+    <div class="chart-main"><div id="chart-vacancia" style="height:420px"></div></div>
+    <h2 style="margin-top:1.2rem">&#x1F4CA; Contratación directa por organismo (15 más altas)</h2>
+    <div class="chart-main"><div id="chart-contratacion" style="height:420px"></div></div>
+    <h2 style="margin-top:1.2rem">&#x1F4CA; Legislativo: inasistencia y actividad (15 más altas)</h2>
+    <div class="chart-main"><div id="chart-legislativo" style="height:420px"></div></div>
+    <p style="font-size:0.75rem;color:#64748b;margin-top:0.4rem">Cada lista ordena por una sola medida. Los valores de listas distintas no se comparan entre sí.</p>
   </div>
 
   <div class="section">
@@ -929,7 +949,7 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
   <h2>&#x1F5A5; C&oacute;mo usar el dashboard</h2>
   <ul>
     <li><b>Tarjetas superiores:</b> cantidad de organismos, IRI promedio y cantidad en cada nivel de riesgo.</li>
-    <li><b>Gr&aacute;fico principal:</b> los 30 organismos con mayor IRI. Los que no tienen IRI no aparecen.</li>
+    <li><b>Gr&aacute;ficos:</b> tres listas separadas, con los 15 valores m&aacute;s altos de vacancia (Justicia), contrataci&oacute;n directa e inasistencia y actividad (Legislativo). No hay un ranking que mezcle medidas distintas. La tabla se ordena por &aacute;rea y, dentro de cada una, por IRI.</li>
     <li><b>Tabla:</b> se filtra por &aacute;rea, nivel de riesgo y nombre. Pasando el mouse por la columna <i>Fuente</i> se ve el detalle completo del origen del dato.</li>
     <li><b>Grafo:</b> red de organismos y sus principales proveedores (ver arriba).</li>
   </ul>
@@ -965,7 +985,7 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
     <tr><td>GET /dashboard</td><td>Este dashboard</td></tr>
     <tr><td>GET /datos</td><td>Dataset completo en JSON</td></tr>
     <tr><td>GET /por-area/{area}</td><td>Organismos filtrados por &aacute;rea</td></tr>
-    <tr><td>GET /top-riesgo?n=10</td><td>Top N organismos de mayor IRI</td></tr>
+    <tr><td>GET /top-riesgo?n=10</td><td>Los N valores m&aacute;s altos de cada lista: vacancia, contrataci&oacute;n directa y Legislativo</td></tr>
     <tr><td>GET /resumen</td><td>Estad&iacute;sticas globales por &aacute;rea</td></tr>
     <tr><td>GET /grafo?top=5</td><td>Red organismo ↔ principales proveedores (COMPR.AR); <code>solo_compartidos=true</code> deja los proveedores de varios organismos</td></tr>
     <tr><td>POST /refresh</td><td>Regenera el CSV (requiere <code>X-Refresh-Token</code>)</td></tr>
@@ -1056,7 +1076,7 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
   <h2>&#x1F5A5; Using the dashboard</h2>
   <ul>
     <li><b>Top cards:</b> number of bodies, average IRI and number at each risk level.</li>
-    <li><b>Main chart:</b> the 30 bodies with the highest IRI. Bodies without an IRI are not shown.</li>
+    <li><b>Charts:</b> three separate lists with the 15 highest values of vacancies (Judiciary), direct awards, and absence and activity (Legislature). There is no ranking that mixes different measures. The table is sorted by area and, within each area, by IRI.</li>
     <li><b>Table:</b> filter by area, risk level and name. Hovering over the <i>Fuente</i> column shows the full detail of where the data comes from.</li>
     <li><b>Grafo (Graph):</b> network of bodies and their main suppliers (see above).</li>
   </ul>
@@ -1092,7 +1112,7 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
     <tr><td>GET /dashboard</td><td>This dashboard</td></tr>
     <tr><td>GET /datos</td><td>Full dataset as JSON</td></tr>
     <tr><td>GET /por-area/{area}</td><td>Bodies filtered by area</td></tr>
-    <tr><td>GET /top-riesgo?n=10</td><td>Top N bodies by IRI</td></tr>
+    <tr><td>GET /top-riesgo?n=10</td><td>The N highest values of each list: vacancies, direct awards and Legislature</td></tr>
     <tr><td>GET /resumen</td><td>Global statistics by area</td></tr>
     <tr><td>GET /grafo?top=5</td><td>Body ↔ main supplier network (COMPR.AR); <code>solo_compartidos=true</code> keeps only suppliers of several bodies</td></tr>
     <tr><td>POST /refresh</td><td>Regenerates the CSV (requires <code>X-Refresh-Token</code>)</td></tr>
@@ -1508,7 +1528,8 @@ window.addEventListener('message', e => {
   try { if (localStorage.getItem('manualLang') === 'en' || new URLSearchParams(location.search).get('lang') === 'en') setManualLang('en'); } catch (e) {}
 
   function renderTable() {
-    const rows = filterData().sort((a,b) => iriNum(b) - iriNum(a));
+    // Por área primero: cada área se mide con componentes distintos
+    const rows = filterData().sort((a,b) => (a.Area || '').localeCompare(b.Area || '') || iriNum(b) - iriNum(a));
     document.getElementById('table-body').innerHTML = rows.map(d => `
       <tr>
         <td><span class="${badgeClass(d.Estado)}">${d.Estado || '-'}</span></td>
@@ -1526,25 +1547,29 @@ window.addEventListener('message', e => {
   }
 
   function renderMainBar(data) {
-    const top = data.filter(d => iriNum(d) >= 0).sort((a,b) => iriNum(b) - iriNum(a)).slice(0,30).reverse();
-    const colors = top.map(d => (d.Estado||'').includes('ALTO') ? '#f87171' : (d.Estado||'').includes('MEDIO') ? '#fbbf24' : '#4ade80');
-    Plotly.react('chart-main', [{
-      type: 'bar', orientation: 'h',
-      x: top.map(d => d['IRI (Score)']),
-      y: top.map(d => d.Organismo),
-      marker: { color: colors },
-      hovertemplate: '<b>%{y}</b><br>IRI: %{x:.1f}<extra></extra>',
-    }], {
-      paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)',
-      font: { color: '#e2e8f0', size: 11 },
-      margin: { l: 260, r: 30, t: 10, b: 40 },
-      xaxis: { range: [0,100], gridcolor: '#1e293b', title: 'Score IRI (0-100)' },
-      yaxis: { automargin: true, tickfont: { size: 10 } },
-      shapes: [
-        { type:'line', x0:60, x1:60, y0:0, y1:1, yref:'paper', line:{ color:'#f87171', dash:'dot', width:1 } },
-        { type:'line', x0:30, x1:30, y0:0, y1:1, yref:'paper', line:{ color:'#fbbf24', dash:'dot', width:1 } },
-      ],
-    }, { responsive: true });
+    const listas = [
+      ['chart-vacancia', 'Riesgo Operativo', 'Poder Judicial'],
+      ['chart-contratacion', 'Riesgo Contratación', ''],
+      ['chart-legislativo', 'Riesgo Operativo', 'Poder Legislativo'],
+    ];
+    const num = v => (v === '' || v == null || isNaN(+v)) ? null : +v;
+    for (const [id, componente, area] of listas) {
+      const top = data.filter(d => (d.Area || '').startsWith(area) && num(d[componente]) !== null)
+        .sort((a,b) => num(b[componente]) - num(a[componente])).slice(0,15).reverse();
+      Plotly.react(id, [{
+        type: 'bar', orientation: 'h',
+        x: top.map(d => num(d[componente])),
+        y: top.map(d => d.Organismo),
+        marker: { color: '#60a5fa' },
+        hovertemplate: '<b>%{y}</b><br>%{x:.1f}<extra></extra>',
+      }], {
+        paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)',
+        font: { color: '#e2e8f0', size: 11 },
+        margin: { l: 260, r: 30, t: 10, b: 40 },
+        xaxis: { range: [0,100], gridcolor: '#1e293b', title: '0-100' },
+        yaxis: { automargin: true, tickfont: { size: 10 } },
+      }, { responsive: true });
+    }
   }
 
   function renderDonut(g) {

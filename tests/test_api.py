@@ -244,13 +244,13 @@ class TestTopRiesgo:
         data = r.json()
         assert data["n"] == 10
         # Sólo hay 3 organismos → devuelve 3
-        assert len(data["organismos"]) == 3
+        assert len(data["listas"]["contratacion"]["organismos"]) == 3
 
     def test_n_personalizado(self, client):
         r = client.get("/top-riesgo?n=2")
         data = r.json()
         assert data["n"] == 2
-        assert len(data["organismos"]) == 2
+        assert len(data["listas"]["contratacion"]["organismos"]) == 2
 
     def test_n_maximo_50(self, client):
         """n se limita a 50 aunque se pida más."""
@@ -260,12 +260,12 @@ class TestTopRiesgo:
 
     def test_ordenado_por_iri_desc(self, client):
         r = client.get("/top-riesgo")
-        scores = [d["IRI (Score)"] for d in r.json()["organismos"]]
+        scores = [d["IRI (Score)"] for d in r.json()["listas"]["contratacion"]["organismos"]]
         assert scores == sorted(scores, reverse=True)
 
     def test_primer_registro_es_el_de_mayor_iri(self, client):
         r = client.get("/top-riesgo?n=1")
-        org = r.json()["organismos"][0]["Organismo"]
+        org = r.json()["listas"]["contratacion"]["organismos"][0]["Organismo"]
         # El organismo de mayor IRI en el fixture es "Organismo Test B" (72.5)
         assert org == "Organismo Test B"
 
